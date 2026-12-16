@@ -130,7 +130,7 @@ class Controleur_Gerer_monCompte
                 $succes = Modele_FacteurAuthentification::Avoir2FA_DefinirPourUtilisateur((int) $_SESSION["idUtilisateur"], $idFacteur);
 
                 if ($succes) {
-                    $message = "<label><b>Votre deuxième facteur d'authentification a été enregistré...</b></label>" ;
+                    $message = "<label><b>Votre deuxième facteur d'authentification a été enregistré...</b></label>";
 
                     switch ($facteur["libelle"]) {
                         case "Mail":
@@ -139,40 +139,40 @@ class Controleur_Gerer_monCompte
                         case "OTP":
                             $utilisateur = Modele_Utilisateur::Utilisateur_Select_ParId((int) $_SESSION["idUtilisateur"]);
                             date_default_timezone_set('Europe/Paris');
-                            $totp = TOTP::create(null,30,'sha1',6);                       // ou TOTP::create($secret) si tu as déjà un secret
-                            $totp->setLabel( $utilisateur["login"]);
+                            $totp = TOTP::create(null, 30, 'sha1', 6);                       // ou TOTP::create($secret) si tu as déjà un secret
+                            $totp->setLabel($utilisateur["login"]);
                             $totp->setIssuer("Cafe.local");
                             $uri = $totp->getProvisioningUri();
 
                             // --- Construit le QR (Endroid v6) ---
                             $builder = new Builder(
-                                    writer: new PngWriter(),
-                                    writerOptions: [],
-                                    validateResult: false,
-                                    data: $uri ,
-                                    encoding: new Encoding('UTF-8'),
-                                    errorCorrectionLevel: ErrorCorrectionLevel::High,
-                                    size: 300,
-                                    margin: 10,
-                                    roundBlockSizeMode: RoundBlockSizeMode::Margin,
-                                    logoPath: "",
-                                    logoResizeToWidth: 50,
-                                    logoPunchoutBackground: true,
-                                    labelText: 'Qrcode OTP cafe.local',
-                                    labelFont: new OpenSans(20),
-                                    labelAlignment: LabelAlignment::Center
-                                );
+                                writer: new PngWriter(),
+                                writerOptions: [],
+                                validateResult: false,
+                                data: $uri,
+                                encoding: new Encoding('UTF-8'),
+                                errorCorrectionLevel: ErrorCorrectionLevel::High,
+                                size: 300,
+                                margin: 10,
+                                roundBlockSizeMode: RoundBlockSizeMode::Margin,
+                                logoPath: "",
+                                logoResizeToWidth: 50,
+                                logoPunchoutBackground: true,
+                                labelText: 'Qrcode OTP cafe.local',
+                                labelFont: new OpenSans(20),
+                                labelAlignment: LabelAlignment::Center
+                            );
 
-                                $result = $builder->build();        
+                            $result = $builder->build();
 
 
                             // --- Affichage dans la page ---
                             $mime = $result->getMimeType();           // "image/png"
                             $base64 = base64_encode($result->getString());
-                             
+
                             $message .= '<h2>Scanne ce QR Code :</h2>';
                             $message .= '<img src="data:image/png;base64,' . $base64 . '">';
-                            Modele_FacteurAuthentification::Avoir2FA_MettreAJourValeur((int) $_SESSION["idUtilisateur"],  $totp->getSecret());
+                            Modele_FacteurAuthentification::Avoir2FA_MettreAJourValeur((int) $_SESSION["idUtilisateur"], $totp->getSecret());
 
                             break;
                     }

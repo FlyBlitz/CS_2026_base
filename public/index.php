@@ -3,6 +3,22 @@
 session_start();
 include_once "../vendor/autoload.php";
 
+// Toute requete susceptible de modifier des donnees doit contenir un jeton CSRF.
+if ($_SERVER["REQUEST_METHOD"] === "POST" || isset($_REQUEST["CSRF"])) {
+    if (!isset($_REQUEST["CSRF"])) {
+        http_response_code(403);
+        echo "Requete refusee : jeton CSRF absent.";
+        exit;
+    }
+
+    $etatCSRF = verifierCSRF((string) $_REQUEST["CSRF"]);
+    if ($etatCSRF !== 1) {
+        http_response_code(403);
+        echo "Requete refusee : jeton CSRF invalide.";
+        exit;
+    }
+}
+
 use Slim\Factory\AppFactory;
 use App\Utilitaire\Vue;
 use App\Vue\Vue_AfficherMessage;

@@ -468,25 +468,25 @@ class Controleur_visiteur
                                                 "facteur" => $facteurId,
                                                 "login" => $utilisateur["login"],
                                             ];
-                                            $messageFA = "<p>Un code a usage unique vient d'etre envoye a l'adresse <strong>{".$utilisateur["login"]."}</strong>. Entrez-le ci-dessous pour finaliser votre connexion.</p>";
+                                            $messageFA = "<p>Un code a usage unique vient d'etre envoye a l'adresse <strong>{" . $utilisateur["login"] . "}</strong>. Entrez-le ci-dessous pour finaliser votre connexion.</p>";
 
-   
-                                            $this->vue->addToCorps(new Vue_Connexion_Second_Facteur( $messageFA));
+
+                                            $this->vue->addToCorps(new Vue_Connexion_Second_Facteur($messageFA));
                                         }
                                     }
                                     break;
                                 case 2:// Application d'authentification (non implémenté)
-                                     $_SESSION["2fa_pending"] = [
-                                                "idUtilisateur" => (int) $utilisateur["idUtilisateur"],
-                                                "idCategorie_utilisateur" => (int) $utilisateur["idCategorie_utilisateur"],
-                                                "facteur" => $facteurId,
-                                                "login" => $utilisateur["login"],
-                                            ];
-                                             $messageFA = "<p>Veuillez vous connecter à votre application d'authentification et saisir le code à 6 chiffres proposé</p>";
+                                    $_SESSION["2fa_pending"] = [
+                                        "idUtilisateur" => (int) $utilisateur["idUtilisateur"],
+                                        "idCategorie_utilisateur" => (int) $utilisateur["idCategorie_utilisateur"],
+                                        "facteur" => $facteurId,
+                                        "login" => $utilisateur["login"],
+                                    ];
+                                    $messageFA = "<p>Veuillez vous connecter à votre application d'authentification et saisir le code à 6 chiffres proposé</p>";
 
-   
-                                            $this->vue->addToCorps(new Vue_Connexion_Second_Facteur( $messageFA));
-                                     break;
+
+                                    $this->vue->addToCorps(new Vue_Connexion_Second_Facteur($messageFA));
+                                    break;
                                 default:
                                     $this->vue->addToCorps(new Vue_Connexion_Formulaire_client("Type de deuxieme facteur inconnu."));
                                     break;
@@ -566,9 +566,9 @@ class Controleur_visiteur
             return $response;
         }
 
-        switch($_SESSION["2fa_pending"]["facteur"]) {
+        switch ($_SESSION["2fa_pending"]["facteur"]) {
             case 1: // Mail
-                 //On vérifie si le code est le bon
+                //On vérifie si le code est le bon
                 if ($codeSaisi !== (string) ($enregistrement["valeur"] ?? "")) {
                     //Génération du log d'échec
                     $ip = $_SERVER['REMOTE_ADDR'] ?? null;
@@ -583,8 +583,8 @@ class Controleur_visiteur
                 Modele_FacteurAuthentification::Avoir2FA_MettreAJourValeur((int) $attente["idUtilisateur"], '');
                 break;
             case 2: // Application d'authentification
-                $otpEnvoyé = $codeSaisi; 
-                $secret = trim($enregistrement["valeur"]); 
+                $otpEnvoyé = $codeSaisi;
+                $secret = trim($enregistrement["valeur"]);
 
                 date_default_timezone_set('Europe/Paris');
                 $totp = TOTP::create(
@@ -595,15 +595,15 @@ class Controleur_visiteur
                 );
                 $totp->setIssuer("Cafe.local");
 
-                if (!$totp->verify($codeSaisi,null,29)) {
+                if (!$totp->verify($codeSaisi, null, 29)) {
                     //Génération du log d'échec
                     $ip = $_SERVER['REMOTE_ADDR'] ?? null;
                     $ua = $_SERVER['HTTP_USER_AGENT'] ?? null;
                     Modele_HistoriqueConnexion::HistoriqueConnexion_EnregistrerTentative($attente["login"] ?? "", false, (int) $attente["idUtilisateur"], $ip, $ua);
                     $phraseMsg = "Code incorrect. Merci de reessayer.<br>
-                    Voici des infos de débuggages : <br>".$totp->now()." heure :".date('H:i:s'). " ".date_default_timezone_get()." ".date('Y-m-d H:i:s');
+                    Voici des infos de débuggages : <br>" . $totp->now() . " heure :" . date('H:i:s') . " " . date_default_timezone_get() . " " . date('Y-m-d H:i:s');
 
-                    $this->vue->addToCorps(new Vue_Connexion_Second_Facteur($attente["login"] . $phraseMsg ));
+                    $this->vue->addToCorps(new Vue_Connexion_Second_Facteur($attente["login"] . $phraseMsg));
                     $response->getBody()->write($this->vue->donneStr());
                     return $response;
                 }
@@ -644,8 +644,3 @@ class Controleur_visiteur
         return $response;
     }
 }
-
-
-
-
-
