@@ -12,9 +12,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" || isset($_REQUEST["CSRF"])) {
     }
 
     $etatCSRF = verifierCSRF((string) $_REQUEST["CSRF"]);
-    if ($etatCSRF !== 1) {
+    if ($etatCSRF !== true) {
         http_response_code(403);
         echo "Requete refusee : jeton CSRF invalide.";
+        exit;
+    }
+
+    if (direIsReload()) {
+        http_response_code(409);
+        echo "Action refusee : rechargement ou double soumission detecte.";
         exit;
     }
 }
@@ -201,7 +207,7 @@ switch ((int) $typeConnexion) {
         $app->get('/Gerer_Panier', [$panierController, 'default']);
         $app->post('/Gerer_Panier/diminuerQTT/{idProduit}', [$panierController, 'diminuerQTT']);
         $app->post('/Gerer_Panier/augmenterQTT/{idProduit}', [$panierController, 'augmenterQTT']);
-        $app->get('/Gerer_Panier/validerPanier', [$panierController, 'validerPanier']);
+        $app->post('/Gerer_Panier/validerPanier', [$panierController, 'validerPanier']);
         $app->get('/Gerer_MonCompte_Salarie', [$monCompteSalarieController, 'default']);
         $app->get('/Gerer_MonCompte_Salarie/changerMDP', [$monCompteSalarieController, 'changerMDP']);
         $app->get('/Gerer_MonCompte_Salarie/gerer2FA', [$monCompteSalarieController, 'gerer2FA']);
@@ -243,7 +249,3 @@ switch ((int) $typeConnexion) {
     default:
 }
 $app->run();
-
-
-
-

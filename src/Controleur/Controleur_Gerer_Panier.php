@@ -28,7 +28,7 @@ class Controleur_Gerer_Panier
 
     public function init(): void
     {
-                 $quantiteMenu = Modele_Commande::Panier_Quantite($_SESSION["idEntreprise"]);
+        $quantiteMenu = Modele_Commande::Panier_Quantite($_SESSION["idEntreprise"]);
 
         $this->vue->setMenu(new Vue_Menu_Entreprise_Salarie($quantiteMenu));
 
@@ -37,10 +37,15 @@ class Controleur_Gerer_Panier
 
     public function diminuerQTT(Request $request, Response $response, array $args): Response
     {
-       
+        if (\direIsReload()) {
+            http_response_code(409);
+            echo "Action refusee : rechargement ou double soumission detecte.";
+            exit;
+        }
+
         $idProduit = $args["idProduit"];
         Modele_Commande::Panier_DiminuerQTT_Article($_SESSION["idEntreprise"], $idProduit);
-         $this->init();
+        $this->init();
         $listeArticlePanier = Modele_Commande::Panier_ListeArticle($_SESSION["idEntreprise"]);
         $this->vue->addToCorps(new Vue_Panier_Client($listeArticlePanier));
         $response->getBody()->write($this->vue->donneStr());
@@ -49,7 +54,12 @@ class Controleur_Gerer_Panier
 
     public function augmenterQTT(Request $request, Response $response, array $args): Response
     {
-        
+        if (\direIsReload()) {
+            http_response_code(409);
+            echo "Action refusee : rechargement ou double soumission detecte.";
+            exit;
+        }
+
         $idProduit = $args["idProduit"];
         Modele_Commande::Panier_AugmenterQTT_Article($_SESSION["idEntreprise"], $idProduit);
         $this->init();
@@ -61,7 +71,7 @@ class Controleur_Gerer_Panier
 
     public function validerPanier(Request $request, Response $response, array $args): Response
     {
-       // $this->init();
+        // $this->init();
         ob_start();
         $listeArticlePanier = Modele_Commande::Panier_ListeArticle($_SESSION["idEntreprise"]);
         $infoCommande = Modele_Commande::Caddie_Select_ParIdEntreprise($_SESSION["idEntreprise"]);
@@ -77,8 +87,8 @@ class Controleur_Gerer_Panier
         $html2pdf->writeHTML($content);
         $html2pdf->output('facture.pdf');
         exit();
-       /* $response->getBody()->write($this->vue->donneStr());
-        return $response;*/
+        /* $response->getBody()->write($this->vue->donneStr());
+         return $response;*/
     }
 
     public function default(Request $request, Response $response, array $args): Response

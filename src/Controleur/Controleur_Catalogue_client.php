@@ -27,12 +27,12 @@ class Controleur_Catalogue_client
         $this->vue = $vue;
         $this->vue->setEntete(new Vue_Structure_Entete());
         $this->vue->setBasDePage(new Vue_Structure_BasDePage());
-       
+
     }
 
     public function init(): void
     {
-         $quantiteMenu = Modele_Commande::Panier_Quantite($_SESSION["idEntreprise"]);
+        $quantiteMenu = Modele_Commande::Panier_Quantite($_SESSION["idEntreprise"]);
 
         $this->vue->setMenu(new Vue_Menu_Entreprise_Salarie($quantiteMenu));
 
@@ -68,10 +68,15 @@ class Controleur_Catalogue_client
     }
     public function AjoutPanierClient(Request $request, Response $response, array $args): Response
     {
-       
+        if (\direIsReload()) {
+            http_response_code(409);
+            echo "Action refusee : rechargement ou double soumission detecte.";
+            exit;
+        }
+
         $idProduit = $args["idProduit"];
-        Modele_Commande::Panier_Ajouter_Produit_ParIdProduit( $_SESSION["idEntreprise"],$idProduit );
-         $this->init();
+        Modele_Commande::Panier_Ajouter_Produit_ParIdProduit($_SESSION["idEntreprise"], $idProduit);
+        $this->init();
         //
         if ($_REQUEST["idCategorie"] != "") {
             $listeProduit = Modele_Catalogue::Select_Produit_Select_ParIdCateg($_REQUEST["idCategorie"], "client");
@@ -97,5 +102,3 @@ class Controleur_Catalogue_client
         return $response;
     }
 }
-
-

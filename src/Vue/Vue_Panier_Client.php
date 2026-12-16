@@ -8,19 +8,19 @@ class Vue_Panier_Client extends Vue_Composant
 {
 
     private array $listeProduits;
-    private bool $commandeFinalisee=false;
-    private array $infoCommande=[];
+    private bool $commandeFinalisee = false;
+    private array $infoCommande = [];
 
-    public function __construct(array $listeProduits, bool $commandeFinalisee=false, array $infoCommande=[])
+    public function __construct(array $listeProduits, bool $commandeFinalisee = false, array $infoCommande = [])
     {
-        $this->listeProduits=$listeProduits;
-        $this->commandeFinalisee=$commandeFinalisee;
-        $this->infoCommande=$infoCommande;
+        $this->listeProduits = $listeProduits;
+        $this->commandeFinalisee = $commandeFinalisee;
+        $this->infoCommande = $infoCommande;
     }
 
     function donneTexte(): string
     {
-        $str="";
+        $str = "";
         if ($this->commandeFinalisee == false)
             $str .= "<h1 > Panier</h1 > ";
         else
@@ -54,22 +54,23 @@ class Vue_Panier_Client extends Vue_Composant
         ";
 
 
-            $totalHT=0;
-            $totalTVA=0;
-            $totalTTC=0;
+            $totalHT = 0;
+            $totalTVA = 0;
+            $totalTTC = 0;
             foreach ($this->listeProduits as $produit) {
 
 
                 // Si le produit a été activé par l'utilisateur, alors il s'affiche sur le catalogue client
 
 
-                $path="/image/" . $produit["fichierImage"];
+                $path = "/image/" . $produit["fichierImage"];
 
                 $str .= "
             
                 <tr >
                     <td > ";
-                if ($this->commandeFinalisee == false) $str .= "<img style='max-width: 50px; max-height: 50px; ' src='$path' > ";
+                if ($this->commandeFinalisee == false)
+                    $str .= "<img style='max-width: 50px; max-height: 50px; ' src='$path' > ";
                 $str .= "</td >
                     <td > $produit[nom]</td >
                     <td > $produit[libelleCat]</td >
@@ -101,7 +102,7 @@ class Vue_Panier_Client extends Vue_Composant
                      </td > ";
                 }
                 $str .= "<td > ";
-                $coutLigneHT=$produit["prixCatalogueHT"] * $produit["quantite"];
+                $coutLigneHT = $produit["prixCatalogueHT"] * $produit["quantite"];
                 $str .= $coutLigneHT;
                 $totalHT += $coutLigneHT;
 
@@ -112,14 +113,14 @@ class Vue_Panier_Client extends Vue_Composant
                 $str .= " %
                     </td >
                     <td > ";
-                $coutMontantTVA=$coutLigneHT * $produit["tauxTVA"];
+                $coutMontantTVA = $coutLigneHT * $produit["tauxTVA"];
                 $str .= $coutMontantTVA;
                 $totalTVA += $coutMontantTVA;
 
                 $str .= " €
         </td >
                     <td > ";
-                $coutTotalTTC=$coutMontantTVA + $coutLigneHT;
+                $coutTotalTTC = $coutMontantTVA + $coutLigneHT;
                 $str .= $coutTotalTTC;
                 $totalTTC += $coutTotalTTC;
                 $str .= " €
@@ -143,7 +144,7 @@ class Vue_Panier_Client extends Vue_Composant
                 $str .= "
             <tr >
                 <td colspan='12' style='text-align: center' >
-                    <form action='/Gerer_Panier/validerPanier' method='get' style='display: contents' >
+                    <form action='/Gerer_Panier/validerPanier' method='post' style='display: contents' >
                          
                         
                         <button type='submit'  style='width: auto'>
@@ -159,5 +160,4 @@ class Vue_Panier_Client extends Vue_Composant
         }
         return $str;
     }
-
 }
